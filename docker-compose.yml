@@ -1,0 +1,42 @@
+# Sobe o sistema completo: banco, API e frontend.
+# Pré-requisito: os repositórios medidacerta-api e medidacerta-web clonados lado a lado:
+#   pasta/medidacerta-api  (este)
+#   pasta/medidacerta-web
+# Uso: docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: medidacerta
+      POSTGRES_USER: medidacerta
+      POSTGRES_PASSWORD: medidacerta
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medidacerta -d medidacerta"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/medidacerta
+      DB_USER: medidacerta
+      DB_PASSWORD: medidacerta
+      JWT_SECRET: ${JWT_SECRET:-troque-esta-chave-em-producao-com-32-caracteres-ou-mais}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  web:
+    build: ../medidacerta-web
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
+volumes:
+  dados:
