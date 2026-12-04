@@ -1,11 +1,22 @@
-name: CI
+﻿name: Web - CI
+
 on:
   push:
     branches: [main, fase-1, fase-2]
+    paths:
+      - 'medidacerta-web/**'
+      - '.github/workflows/web-ci.yml'
   pull_request:
+    paths:
+      - 'medidacerta-web/**'
+      - '.github/workflows/web-ci.yml'
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: medidacerta-web
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
